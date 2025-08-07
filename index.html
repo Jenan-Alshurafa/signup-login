@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link href='https://cdn.boxicons.com/fonts/basic/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>   
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <title>slide sign in/log in</title>
+</head>
+<body>
+
+    <div class ="main">
+<input type="checkbox" id="chk" aria-hidden="true">
+<div class="signup">
+    <form>
+        <label for="chk" aria-hidden="true">Sign up</label>
+        
+        <input type="text" name="txt" placeholder="Username" id="username" oninput="this.value = this.value.replace(/\s/g, '')" required>
+      
+        <input type="email" name="email" placeholder="Email" id="useremail" oninput="this.value = this.value.replace(/\s/g, '')" required>
+
+        <input type="password" name="pswd" placeholder="Password" id="userpassword" required>
+       
+
+  <button type="button" onclick="signUp()">Sign up</button>
+ <div id="signupMessage" class="message-box" style=" color: green;"></div>
+    </form>
+
+</div>
+
+<div class="login">
+    <form>
+ <label for="chk" aria-hidden="true">Log in</label>
+  <input type="text" name="txt" placeholder="Username" id="loginUsername"  oninput="this.value = this.value.replace(/\s/g, '')" required>
+
+  <input type="password" name="pswd" id="loginPassword" placeholder="Password" required>
+
+
+
+
+ <button class="loginbtn" type="button" onclick="logIn()">Log in</button>
+   <div id="loginMessage" class="message-box"style="color: rgb(116, 6, 6);"></div>
+    
+   </div>
+</form>
+
+</div>
+    </div>
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvBoZER3ZZ2iuhRFok7S_RWQiXlmJaemQ",
+      authDomain: "signup-c6d4d.firebaseapp.com",
+      databaseURL: "https://signup-c6d4d-default-rtdb.firebaseio.com",
+      projectId: "signup-c6d4d",
+      storageBucket: "signup-c6d4d.appspot.com",
+      messagingSenderId: "536327342558",
+      appId: "1:536327342558:web:4026a8b19fa7e4b1d3754f",
+      measurementId: "G-6WNZP3JPHB"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const database = firebase.database();
+
+    function signUp() {
+      const name = document.getElementById("username").value;
+      const email = document.getElementById("useremail").value;
+      const password = document.getElementById("userpassword").value;
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          return database.ref('users/' + user.uid).set({
+            username: name,
+            email: email
+          });
+        })
+.then(() => {
+  const username = document.getElementById("username").value;
+  localStorage.setItem("username", username); 
+  window.location.href = "welcome.html"; // ← هذا يجب أن يعمل بعد النجاح
+})
+
+        .catch((error) => {
+          const msgBox = document.getElementById("signupMessage");
+          msgBox.textContent = "Error or existed account" ;
+          msgBox.style.color = "red";
+        });
+    }
+
+    function logIn() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const msgBox = document.getElementById("loginMessage");
+      msgBox.textContent = ""; 
+
+      database.ref("users").once("value", snapshot => {
+        let userFound = null;
+        snapshot.forEach(child => {
+          if (child.val().username === username) {
+            userFound = child.val();
+            userFound.uid = child.key;
+          }
+        });
+
+        if (userFound) {
+       auth.signInWithEmailAndPassword(userFound.email, password)
+  .then(() => {
+    localStorage.setItem("username", userFound.username); 
+    window.location.href = "welcome.html"; // ← هذا السطر يجب أن ينفذ بعد النجاح
+  })
+
+            .catch(error => {
+              msgBox.textContent = "incorrect password or username";
+              msgBox.style.color = "red";
+            });
+        } else {
+          msgBox.textContent = "incorrect password or username";
+          msgBox.style.color = "red";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

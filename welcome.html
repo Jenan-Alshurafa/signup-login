@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+        <link href='https://cdn.boxicons.com/fonts/basic/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>   
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+ <style> body {
+    font-family: 'Amiri', serif;
+  }
+
+  .welcome-text {
+  font-size: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 2px solid #000;
+  width: fit-content;
+  animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+
+color: rgba(255, 255, 255, 0.507);
+  font-weight: 100px;
+}
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink {
+  from, to { border-color: transparent }
+  50% { border-color: black }
+}
+
+ </style>
+  <meta charset="UTF-8">
+  <title>مرحبا بك</title>
+</head>
+<body>
+    <div class="welcome-text" id="welcomeText">
+  <div class="welcome-box" id="welcomeText">جاري التحميل...</div>
+</div>
+  <script>
+    const username = localStorage.getItem("username");
+
+    if (username) {
+      document.getElementById("welcomeText").textContent = `Hello ${username}!`;
+    } else {
+      document.getElementById("welcomeText").textContent = "Username not found";
+    }
+  </script>
+</body>
+</html>
