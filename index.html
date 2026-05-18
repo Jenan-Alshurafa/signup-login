@@ -8,7 +8,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>   
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
   <title>slide sign in/log in</title>
 </head>
@@ -83,14 +82,26 @@
 .then(() => {
   const username = document.getElementById("username").value;
   localStorage.setItem("username", username); 
-  window.location.href = "welcome.html"; // ← هذا يجب أن يعمل بعد النجاح
+  window.location.href = "welcome.html"; 
 })
 
-        .catch((error) => {
-          const msgBox = document.getElementById("signupMessage");
-          msgBox.textContent = "Error or existed account" ;
-          msgBox.style.color = "red";
-        });
+     .catch((error) => {
+  const msgBox = document.getElementById("signupMessage");
+  switch (error.code) {
+    case "auth/email-already-in-use":
+      msgBox.textContent = "This email is already registered.";
+      break;
+    case "auth/invalid-email":
+      msgBox.textContent = "Invalid email address.";
+      break;
+    case "auth/weak-password":
+      msgBox.textContent = "Password must be at least 6 characters.";
+      break;
+    default:
+      msgBox.textContent = error.message; // shows raw Firebase message
+  }
+  msgBox.style.color = "red";
+});
     }
 
     function logIn() {
@@ -112,7 +123,7 @@
        auth.signInWithEmailAndPassword(userFound.email, password)
   .then(() => {
     localStorage.setItem("username", userFound.username); 
-    window.location.href = "welcome.html"; // ← هذا السطر يجب أن ينفذ بعد النجاح
+    window.location.href = "welcome.html";
   })
 
             .catch(error => {
